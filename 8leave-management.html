@@ -1,0 +1,2643 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enhanced Leave Management System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        header {
+            background-color: #1a5fb4;
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .school-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+        }
+
+        .school-logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .school-logo i {
+            font-size: 2.5rem;
+        }
+
+        .school-info h1 {
+            font-size: 1.6rem;
+            margin-bottom: 0.3rem;
+        }
+
+        .school-info p {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .app-title {
+            background-color: #0d4a9c;
+            padding: 0.8rem 2rem;
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 600;
+            letter-spacing: 1px;
+        }
+
+        /* Main Container */
+        .container {
+            max-width: 1800px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        @media (max-width: 1200px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Card Styles */
+        .card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            color: #1a5fb4;
+            margin-bottom: 1.2rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid #eaeaea;
+            display: flex;
+            align-items: center;
+            gap: 0.7rem;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 1.2rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: #444;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-control:focus {
+            border-color: #1a5fb4;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(26, 95, 180, 0.2);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-row-3 {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 1rem;
+        }
+
+        /* Button Styles */
+        .btn {
+            display: inline-block;
+            padding: 0.8rem 1.5rem;
+            background-color: #1a5fb4;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn:hover {
+            background-color: #0d4a9c;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn i {
+            margin-right: 0.5rem;
+        }
+
+        .btn-success {
+            background-color: #2ecc71;
+        }
+
+        .btn-success:hover {
+            background-color: #27ae60;
+        }
+
+        .btn-warning {
+            background-color: #f39c12;
+        }
+
+        .btn-warning:hover {
+            background-color: #d68910;
+        }
+
+        .btn-danger {
+            background-color: #e74c3c;
+        }
+
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+
+        .btn-info {
+            background-color: #17a2b8;
+        }
+
+        .btn-info:hover {
+            background-color: #138496;
+        }
+
+        .btn-block {
+            width: 100%;
+            display: block;
+        }
+
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.9rem;
+        }
+
+        /* Leave Summary */
+        .leave-summary {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .leave-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .leave-card {
+            background-color: #f8fafc;
+            border-radius: 8px;
+            padding: 1.2rem;
+            text-align: center;
+            border-left: 4px solid #1a5fb4;
+        }
+
+        .leave-card.sick { border-left-color: #3498db; }
+        .leave-card.vacation { border-left-color: #2ecc71; }
+        .leave-card.special { border-left-color: #9b59b6; }
+        .leave-card.wellness { border-left-color: #e74c3c; }
+        .leave-card.coc { border-left-color: #e67e22; }
+
+        .leave-card h3 {
+            font-size: 0.9rem;
+            color: #666;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .leave-card .days {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #1a5fb4;
+            height: 2.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .leave-card .days.sick { color: #3498db; }
+        .leave-card .days.vacation { color: #2ecc71; }
+        .leave-card .days.special { color: #9b59b6; }
+        .leave-card .days.wellness { color: #e74c3c; }
+        .leave-card .days.coc { color: #e67e22; }
+
+        /* Transaction Tables */
+        .transaction-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+            font-size: 0.9rem;
+        }
+
+        .transaction-table th {
+            background-color: #1a5fb4;
+            color: white;
+            padding: 0.8rem;
+            text-align: center;
+            font-weight: 600;
+            border: 1px solid #ddd;
+        }
+
+        .transaction-table td {
+            padding: 0.6rem;
+            border: 1px solid #ddd;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        .transaction-table tr:nth-child(even) {
+            background-color: #f8fafc;
+        }
+
+        .transaction-table tr:hover {
+            background-color: #e8f4fd;
+        }
+
+        .section-header {
+            background-color: #0d4a9c !important;
+            color: white;
+            font-weight: bold;
+        }
+
+        .vl-columns {
+            background-color: #e8f6e8 !important;
+        }
+
+        .sl-columns {
+            background-color: #e8f4fd !important;
+        }
+
+        .sp-columns {
+            background-color: #f3e8fd !important;
+        }
+
+        .wl-columns {
+            background-color: #fde8e8 !important;
+        }
+
+        .coc-columns {
+            background-color: #fdf1e8 !important;
+        }
+
+        .positive {
+            color: #2ecc71;
+            font-weight: bold;
+        }
+
+        .negative {
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        .balance {
+            font-weight: bold;
+            background-color: #fffacd !important;
+        }
+
+        /* Search Bar */
+        .search-container {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .search-input {
+            padding-left: 2.5rem;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+
+        /* People List */
+        .people-list {
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 1rem;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            padding: 0.5rem;
+        }
+
+        .person-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            background-color: #f8fafc;
+            margin-bottom: 0.8rem;
+            border-radius: 6px;
+            border-left: 4px solid #1a5fb4;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .person-item:hover {
+            background-color: #e8f4fd;
+            transform: translateX(5px);
+        }
+
+        .person-info h4 {
+            color: #333;
+            margin-bottom: 0.3rem;
+        }
+
+        .person-info p {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .person-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 2% auto;
+            padding: 2rem;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 1200px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #eee;
+        }
+
+        .modal-header h2 {
+            margin: 0;
+            color: #1a5fb4;
+        }
+
+        .close {
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #666;
+            transition: color 0.3s;
+        }
+
+        .close:hover {
+            color: #e74c3c;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #ddd;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            background: none;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: #1a5fb4;
+            border-bottom: 3px solid #1a5fb4;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Transaction Tabs */
+        .transaction-tabs {
+            margin-top: 2rem;
+        }
+
+        /* Alerts */
+        .alert {
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        /* Calendar Styles */
+        .calendar-container {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+        }
+
+        #leave-calendar {
+            height: 700px !important;
+            font-size: 14px;
+        }
+
+        .fc-event {
+            font-size: 12px !important;
+            padding: 2px 4px !important;
+            margin: 1px 0 !important;
+        }
+
+        .fc-event-title {
+            font-weight: 600 !important;
+        }
+
+        /* Export Options */
+        .export-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .export-options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .export-option {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .export-option:hover {
+            border-color: #1a5fb4;
+            background-color: #f0f7ff;
+            transform: translateY(-3px);
+        }
+
+        .export-option i {
+            font-size: 2rem;
+            color: #1a5fb4;
+            margin-bottom: 1rem;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+
+        .data-table th {
+            background-color: #1a5fb4;
+            color: white;
+            padding: 0.8rem;
+            text-align: left;
+        }
+
+        .data-table td {
+            padding: 0.8rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .data-table tr:hover {
+            background-color: #f5f9ff;
+        }
+
+        /* Transaction Records */
+        .transaction-filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 1.5rem;
+            margin-top: 2rem;
+            background-color: #1a5fb4;
+            color: white;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .school-header {
+                flex-direction: column;
+                text-align: center;
+                gap: 1rem;
+            }
+            
+            .form-row, .form-row-3 {
+                grid-template-columns: 1fr;
+            }
+            
+            .tabs {
+                flex-direction: column;
+            }
+            
+            .tab {
+                text-align: left;
+                border-bottom: 1px solid #eee;
+            }
+            
+            .modal-content {
+                width: 95%;
+                margin: 1% auto;
+                padding: 1rem;
+            }
+            
+            .transaction-table {
+                font-size: 0.8rem;
+            }
+            
+            .transaction-table th,
+            .transaction-table td {
+                padding: 0.4rem;
+            }
+            
+            #leave-calendar {
+                height: 500px !important;
+            }
+        }
+        
+        /* Scrollable table for mobile */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 1rem;
+        }
+        
+        /* Name fields */
+        .name-fields {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border: 1px solid #eaeaea;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="school-header">
+            <div class="school-logo">
+                <i class="fas fa-school"></i>
+                <div class="school-info">
+                    <h1>Jose Tuason Jr. Memorial National High School</h1>
+                    <p>Urdaneta St., Madaum, Tagum City | Enhanced Leave Management System</p>
+                </div>
+            </div>
+            <div class="current-date">
+                <p id="current-date"></p>
+            </div>
+        </div>
+    </header>
+    
+    <div class="app-title">
+        Employee Leave Credits Management System
+    </div>
+
+    <!-- Main Content -->
+    <div class="container">
+        <!-- Left Column -->
+        <div class="left-column">
+            <!-- Employee Leave Summary -->
+            <div class="card">
+                <h2><i class="fas fa-calendar-alt"></i> Employee Leave Summary</h2>
+                <div class="form-group">
+                    <label for="employee-select">Select Employee:</label>
+                    <select id="employee-select" class="form-control">
+                        <option value="self">Myself (Admin)</option>
+                    </select>
+                </div>
+                
+                <div class="leave-summary">
+                    <div class="leave-card sick">
+                        <h3>Sick Leave (SL)</h3>
+                        <div class="days sick" id="sick-days">15.25</div>
+                        <p>1.25 days/month</p>
+                    </div>
+                    <div class="leave-card vacation">
+                        <h3>Vacation Leave (VL)</h3>
+                        <div class="days vacation" id="vacation-days">12.75</div>
+                        <p>1.25 days/month</p>
+                    </div>
+                    <div class="leave-card special">
+                        <h3>Special Leave (SP)</h3>
+                        <div class="days special" id="special-days">3.00</div>
+                        <p>3 days/year</p>
+                    </div>
+                    <div class="leave-card wellness">
+                        <h3>Wellness Leave (WL)</h3>
+                        <div class="days wellness" id="wellness-days">5.00</div>
+                        <p>5 days/year</p>
+                    </div>
+                    <div class="leave-card coc">
+                        <h3>COC Leave</h3>
+                        <div class="days coc" id="coc-days">5.50</div>
+                        <p>Weekends/holidays</p>
+                    </div>
+                </div>
+                
+                <div class="total-leave" style="text-align: center; margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <h3 style="color: #1a5fb4;">Total Available Leave Credits</h3>
+                    <div style="font-size: 2.2rem; font-weight: 700; color: #1a5fb4;" id="total-days">41.50</div>
+                </div>
+                
+                <div class="form-group" style="margin-top: 1.5rem;">
+                    <button class="btn btn-success btn-block" id="add-leave-credits-btn">
+                        <i class="fas fa-plus-circle"></i> Add Leave Credits
+                    </button>
+                </div>
+            </div>
+
+            <!-- Leave Transaction Records -->
+            <div class="card">
+                <h2><i class="fas fa-history"></i> Leave Transaction Records</h2>
+                
+                <div class="transaction-tabs">
+                    <div class="tabs">
+                        <button class="tab active" data-tab="sl-vl-transactions">SL & VL Transactions</button>
+                        <button class="tab" data-tab="other-transactions">SP, WL & COC Transactions</button>
+                    </div>
+                    
+                    <div id="sl-vl-transactions" class="tab-content active">
+                        <div class="table-container">
+                            <table class="transaction-table" id="sl-vl-table">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2">Date</th>
+                                        <th rowspan="2">Event</th>
+                                        <th rowspan="2">Particulars</th>
+                                        <th colspan="3" class="section-header">Vacation Leave</th>
+                                        <th colspan="3" class="section-header">Sick Leave</th>
+                                        <th rowspan="2">Remarks</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="vl-columns">Earned VL</th>
+                                        <th class="vl-columns">Used VL</th>
+                                        <th class="vl-columns">VL Balance</th>
+                                        <th class="sl-columns">Earned SL</th>
+                                        <th class="sl-columns">Used SL</th>
+                                        <th class="sl-columns">SL Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="sl-vl-transactions-body">
+                                    <!-- SL & VL transactions will be added here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    
+                    <div id="other-transactions" class="tab-content">
+                        <div class="table-container">
+                            <table class="transaction-table" id="other-table">
+                                <thead>
+                                    <tr>
+                                        <th rowspan="2">Date</th>
+                                        <th rowspan="2">Event</th>
+                                        <th rowspan="2">Particulars</th>
+                                        <th colspan="3" class="section-header">Special Leave</th>
+                                        <th colspan="3" class="section-header">Wellness Leave</th>
+                                        <th colspan="3" class="section-header">COC Leave</th>
+                                        <th rowspan="2">Remarks</th>
+                                    </tr>
+                                    <tr>
+                                        <th class="sp-columns">Earned SP</th>
+                                        <th class="sp-columns">Used SP</th>
+                                        <th class="sp-columns">SP Balance</th>
+                                        <th class="wl-columns">Earned WL</th>
+                                        <th class="wl-columns">Used WL</th>
+                                        <th class="wl-columns">WL Balance</th>
+                                        <th class="coc-columns">Earned COC</th>
+                                        <th class="coc-columns">Used COC</th>
+                                        <th class="coc-columns">COC Balance</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="other-transactions-body">
+                                    <!-- SP, WL & COC transactions will be added here -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="right-column">
+            <!-- Add New Employee -->
+            <div class="card">
+                <h2><i class="fas fa-user-plus"></i> Add New Employee</h2>
+                <div class="alert alert-success" id="employee-success" style="display: none;">
+                    <i class="fas fa-check-circle"></i> Employee added successfully!
+                </div>
+                
+                <div class="name-fields">
+                    <h4 style="color: #1a5fb4; margin-bottom: 1rem;"><i class="fas fa-user"></i> Employee Name</h4>
+                    <div class="form-row-3">
+                        <div class="form-group">
+                            <label for="last-name">Last Name *</label>
+                            <input type="text" id="last-name" class="form-control" placeholder="Last name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="first-name">First Name *</label>
+                            <input type="text" id="first-name" class="form-control" placeholder="First name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="middle-name">Middle Name</label>
+                            <input type="text" id="middle-name" class="form-control" placeholder="Middle name">
+                        </div>
+                    </div>
+                    <div style="text-align: center; margin-top: 0.5rem; font-size: 0.9rem; color: #666;">
+                        Full Name: <span id="full-name-preview" style="font-weight: bold;">[Preview will appear here]</span>
+                    </div>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="person-position">Position *</label>
+                        <input type="text" id="person-position" class="form-control" placeholder="Position" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="person-start-date">Start Date *</label>
+                        <input type="date" id="person-start-date" class="form-control" required>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Set Initial Leave Balances:</label>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="initial-sl">Sick Leave (SL):</label>
+                            <input type="number" id="initial-sl" class="form-control" min="0" step="0.25" value="0" placeholder="SL days">
+                        </div>
+                        <div class="form-group">
+                            <label for="initial-vl">Vacation Leave (VL):</label>
+                            <input type="number" id="initial-vl" class="form-control" min="0" step="0.25" value="0" placeholder="VL days">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="initial-sp">Special Leave (SP):</label>
+                            <input type="number" id="initial-sp" class="form-control" min="0" step="0.25" value="3" placeholder="SP days">
+                        </div>
+                        <div class="form-group">
+                            <label for="initial-wl">Wellness Leave (WL):</label>
+                            <input type="number" id="initial-wl" class="form-control" min="0" step="0.25" value="5" placeholder="WL days">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="initial-coc">COC Leave:</label>
+                            <input type="number" id="initial-coc" class="form-control" min="0" step="0.25" value="0" placeholder="COC days">
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="btn btn-block" id="add-person-btn">
+                    <i class="fas fa-user-plus"></i> Add Employee with Initial Balances
+                </button>
+                
+                <!-- Data Import -->
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <h4><i class="fas fa-file-import"></i> Import Data</h4>
+                    <div class="form-group">
+                        <input type="file" id="import-file" class="form-control" accept=".json">
+                    </div>
+                    <button class="btn btn-info btn-block" id="import-btn">
+                        <i class="fas fa-upload"></i> Import Employee Data
+                    </button>
+                </div>
+            </div>
+
+            <!-- Employee Management -->
+            <div class="card">
+                <div class="tabs">
+                    <button class="tab active" data-tab="people-list">Employee List</button>
+                    <button class="tab" data-tab="leave-applications">Leave Applications</button>
+                    <button class="tab" data-tab="calendar-view">Calendar View</button>
+                </div>
+                
+                <div id="people-list" class="tab-content active">
+                    <div class="search-container">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" id="employee-search" class="form-control search-input" placeholder="Search employees by name or position...">
+                    </div>
+                    
+                    <div class="people-list" id="employee-list">
+                        <!-- Employee items will be added here -->
+                    </div>
+                </div>
+                
+                <div id="leave-applications" class="tab-content">
+                    <h3><i class="fas fa-file-signature"></i> Apply for Leave</h3>
+                    <div class="alert alert-success" id="application-success" style="display: none;">
+                        <i class="fas fa-check-circle"></i> Leave application submitted!
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="application-employee">Employee Applying:</label>
+                        <select id="application-employee" class="form-control">
+                            <option value="self">Myself (Admin)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="application-type">Leave Type:</label>
+                        <select id="application-type" class="form-control">
+                            <option value="sick">Sick Leave (SL)</option>
+                            <option value="vacation">Vacation Leave (VL)</option>
+                            <option value="special">Special Leave (SP)</option>
+                            <option value="wellness">Wellness Leave (WL)</option>
+                            <option value="coc">COC Leave</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="leave-start">Leave Start Date:</label>
+                            <input type="date" id="leave-start" class="form-control">
+                        </div>
+                        <div class="form-group">
+                            <label for="leave-end">Leave End Date:</label>
+                            <input type="date" id="leave-end" class="form-control">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="leave-days">Total Days of Leave:</label>
+                        <input type="number" id="leave-days" class="form-control" min="0.25" step="0.25" value="1" placeholder="Enter days">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="leave-reason">Reason for Leave:</label>
+                        <textarea id="leave-reason" class="form-control" rows="3" placeholder="Reason for leave..."></textarea>
+                    </div>
+                    
+                    <button class="btn btn-success btn-block" id="submit-application-btn">
+                        <i class="fas fa-paper-plane"></i> Submit Leave Application
+                    </button>
+                </div>
+                
+                <div id="calendar-view" class="tab-content">
+                    <h3><i class="fas fa-calendar"></i> Leave Calendar</h3>
+                    <div class="calendar-container">
+                        <div id="leave-calendar"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Data Management & Export -->
+            <div class="card">
+                <h2><i class="fas fa-download"></i> Export Documents</h2>
+                <div class="form-group">
+                    <label for="report-employee">Select Employee for Report:</label>
+                    <select id="report-employee" class="form-control">
+                        <option value="self">Myself (Admin)</option>
+                    </select>
+                </div>
+                
+                <div class="form-row transaction-filters">
+                    <div class="form-group">
+                        <label for="report-start-date">Start Date:</label>
+                        <input type="date" id="report-start-date" class="form-control">
+                    </div>
+                    <div class="form-group">
+                        <label for="report-end-date">End Date:</label>
+                        <input type="date" id="report-end-date" class="form-control">
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="report-type">Report Type:</label>
+                    <select id="report-type" class="form-control">
+                        <option value="current">Current Leave Balance</option>
+                        <option value="detailed">Detailed Report with History</option>
+                        <option value="all">All Employees Summary</option>
+                    </select>
+                </div>
+                
+                <div class="export-options">
+                    <div class="export-option" onclick="exportWordDocument()">
+                        <i class="fas fa-file-word"></i>
+                        <h4>Word Document</h4>
+                        <p>Formatted report in MS Word</p>
+                    </div>
+                    <div class="export-option" onclick="exportPDF()">
+                        <i class="fas fa-file-pdf"></i>
+                        <h4>PDF Document</h4>
+                        <p>Printable PDF format</p>
+                    </div>
+                    <div class="export-option" onclick="exportTransactionHistory()">
+                        <i class="fas fa-history"></i>
+                        <h4>Transaction History</h4>
+                        <p>Download all transactions</p>
+                    </div>
+                    <div class="export-option" onclick="exportAllData()">
+                        <i class="fas fa-database"></i>
+                        <h4>Backup Data</h4>
+                        <p>Complete system backup</p>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #eee;">
+                    <button class="btn btn-danger btn-block" id="reset-all-btn">
+                        <i class="fas fa-redo"></i> Reset All Data
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <p>Jose Tuason Jr. Memorial National High School &copy; <span id="current-year"></span> | Enhanced Leave Management System v4.0</p>
+        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Urdaneta St., Madaum, Tagum City | Region XI</p>
+    </footer>
+
+    <!-- Modals -->
+    <div id="employee-detail-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-user"></i> Employee Details</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div id="employee-detail-content">
+                <!-- Dynamic content -->
+            </div>
+        </div>
+    </div>
+
+    <div id="add-leave-credits-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-plus-circle"></i> Add Leave Credits</h2>
+                <span class="close">&times;</span>
+            </div>
+            <div class="form-group">
+                <label for="credit-employee">Employee:</label>
+                <select id="credit-employee" class="form-control">
+                    <option value="self">Myself (Admin)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="credit-type">Leave Type:</label>
+                <select id="credit-type" class="form-control">
+                    <option value="sick">Sick Leave (SL) - Monthly Accrual</option>
+                    <option value="vacation">Vacation Leave (VL) - Monthly Accrual</option>
+                    <option value="special">Special Leave (SP) - Yearly Grant</option>
+                    <option value="wellness">Wellness Leave (WL) - Yearly Grant</option>
+                    <option value="coc">COC Leave - As Earned</option>
+                </select>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="credit-days">Number of Days:</label>
+                    <input type="number" id="credit-days" class="form-control" min="0.25" step="0.25" value="1.25">
+                </div>
+                <div class="form-group">
+                    <label for="credit-date">Date:</label>
+                    <input type="date" id="credit-date" class="form-control">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="credit-reason">Reason/Month & Year:</label>
+                <select id="credit-reason" class="form-control">
+                    <option value="">Select Reason...</option>
+                    <option value="January">January Accrual</option>
+                    <option value="February">February Accrual</option>
+                    <option value="March">March Accrual</option>
+                    <option value="April">April Accrual</option>
+                    <option value="May">May Accrual</option>
+                    <option value="June">June Accrual</option>
+                    <option value="July">July Accrual</option>
+                    <option value="August">August Accrual</option>
+                    <option value="September">September Accrual</option>
+                    <option value="October">October Accrual</option>
+                    <option value="November">November Accrual</option>
+                    <option value="December">December Accrual</option>
+                    <option value="Yearly Grant">Yearly Grant</option>
+                    <option value="Initial Balance">Initial Balance</option>
+                    <option value="Adjustment">Adjustment</option>
+                    <option value="COC Earned">COC Earned (Weekend/Holiday Work)</option>
+                    <option value="Other">Other (Specify in Description)</option>
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="credit-description">Description:</label>
+                <textarea id="credit-description" class="form-control" rows="3" placeholder="Additional details about the leave credits..."></textarea>
+            </div>
+            
+            <button class="btn btn-success btn-block" id="save-credit-btn">
+                <i class="fas fa-save"></i> Add Leave Credits
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/fullcalendar@5.11.3/main.min.js"></script>
+    <script>
+        // Initialize data
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set current date and year
+            const now = new Date();
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', { 
+                weekday: 'long', 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+            document.getElementById('current-year').textContent = now.getFullYear();
+            
+            // Set default dates
+            const tomorrow = new Date(now);
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            
+            document.getElementById('person-start-date').valueAsDate = now;
+            document.getElementById('leave-start').valueAsDate = now;
+            document.getElementById('leave-end').valueAsDate = tomorrow;
+            document.getElementById('credit-date').valueAsDate = now;
+            document.getElementById('report-start-date').valueAsDate = new Date(now.getFullYear(), now.getMonth(), 1);
+            document.getElementById('report-end-date').valueAsDate = now;
+            
+            // Initialize leave data
+            initializeData();
+            
+            // Load employees
+            loadEmployees();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Update display
+            updateLeaveTotals('self');
+            
+            // Initialize calendar
+            initializeCalendar();
+            
+            // Load transaction records
+            loadTransactionRecords('self');
+        });
+
+        // Leave data structure
+        let leaveData = {
+            'self': {
+                name: 'Dela Cruz, Juan Santos',
+                firstName: 'Juan',
+                lastName: 'Dela Cruz',
+                middleName: 'Santos',
+                position: 'Administrator',
+                startDate: new Date(),
+                sickLeave: 15.25,
+                vacationLeave: 12.75,
+                specialLeave: 3.00,
+                wellnessLeave: 5.00,
+                cocLeave: 5.50,
+                transactions: [],
+                applications: [],
+                creditTransactions: [],
+                usageTransactions: []
+            }
+        };
+
+        // Initialize with saved data
+        function initializeData() {
+            const savedData = localStorage.getItem('enhancedLeaveSystemDataV4');
+            if (savedData) {
+                try {
+                    const parsedData = JSON.parse(savedData);
+                    // Convert date strings back to Date objects
+                    for (const key in parsedData) {
+                        parsedData[key].startDate = new Date(parsedData[key].startDate);
+                        parsedData[key].transactions = parsedData[key].transactions.map(t => ({
+                            ...t,
+                            date: new Date(t.date)
+                        }));
+                        parsedData[key].applications = parsedData[key].applications.map(a => ({
+                            ...a,
+                            startDate: new Date(a.startDate),
+                            endDate: new Date(a.endDate),
+                            applicationDate: new Date(a.applicationDate)
+                        }));
+                        parsedData[key].creditTransactions = parsedData[key].creditTransactions.map(ct => ({
+                            ...ct,
+                            date: new Date(ct.date)
+                        }));
+                        parsedData[key].usageTransactions = parsedData[key].usageTransactions.map(ut => ({
+                            ...ut,
+                            date: new Date(ut.date)
+                        }));
+                    }
+                    leaveData = parsedData;
+                } catch (e) {
+                    console.error('Error loading saved data:', e);
+                }
+            }
+        }
+
+        // Save data to localStorage
+        function saveData() {
+            localStorage.setItem('enhancedLeaveSystemDataV4', JSON.stringify(leaveData));
+        }
+
+        // Update full name preview
+        function updateFullNamePreview() {
+            const lastName = document.getElementById('last-name').value.trim();
+            const firstName = document.getElementById('first-name').value.trim();
+            const middleName = document.getElementById('middle-name').value.trim();
+            
+            let fullName = '';
+            if (lastName && firstName) {
+                fullName = `${lastName}, ${firstName}`;
+                if (middleName) {
+                    fullName += ` ${middleName}`;
+                }
+            }
+            
+            document.getElementById('full-name-preview').textContent = fullName || '[Preview will appear here]';
+        }
+
+        // Load employees into dropdowns
+        function loadEmployees() {
+            const employeeSelect = document.getElementById('employee-select');
+            const applicationEmployeeSelect = document.getElementById('application-employee');
+            const reportEmployeeSelect = document.getElementById('report-employee');
+            const creditEmployeeSelect = document.getElementById('credit-employee');
+            const employeeList = document.getElementById('employee-list');
+            
+            // Clear dropdowns except first option
+            [employeeSelect, applicationEmployeeSelect, reportEmployeeSelect, creditEmployeeSelect].forEach(select => {
+                while (select.options.length > 1) {
+                    select.remove(1);
+                }
+            });
+            
+            // Clear employee list
+            employeeList.innerHTML = '';
+            
+            // Sort employees by last name
+            const sortedEmployees = Object.entries(leaveData).sort((a, b) => {
+                const lastNameA = a[1].lastName || a[1].name.split(',')[0] || a[1].name;
+                const lastNameB = b[1].lastName || b[1].name.split(',')[0] || b[1].name;
+                return lastNameA.localeCompare(lastNameB);
+            });
+            
+            // Add each employee
+            sortedEmployees.forEach(([id, employee]) => {
+                const displayName = employee.name;
+                
+                // Add to dropdowns
+                [employeeSelect, applicationEmployeeSelect, reportEmployeeSelect, creditEmployeeSelect].forEach(select => {
+                    const option = document.createElement('option');
+                    option.value = id;
+                    option.textContent = displayName + (id === 'self' ? ' (Admin)' : ` - ${employee.position}`);
+                    select.appendChild(option);
+                });
+                
+                // Add to employee list
+                const employeeItem = document.createElement('div');
+                employeeItem.className = 'person-item';
+                employeeItem.dataset.employeeId = id;
+                employeeItem.innerHTML = `
+                    <div class="person-info">
+                        <h4>${employee.name}</h4>
+                        <p>${employee.position} | Started: ${employee.startDate.toLocaleDateString()}</p>
+                        <p style="font-size: 0.8rem; color: #1a5fb4;">
+                            SL: ${employee.sickLeave.toFixed(2)} | VL: ${employee.vacationLeave.toFixed(2)}
+                        </p>
+                    </div>
+                    <div class="person-actions">
+                        <button class="btn btn-small" onclick="viewEmployeeDetails('${id}')" title="View Details">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button class="btn btn-small btn-warning" onclick="editEmployee('${id}')" title="Edit">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button class="btn btn-small btn-danger" onclick="removeEmployee('${id}')" ${id === 'self' ? 'disabled' : ''} title="Remove">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </div>
+                `;
+                employeeList.appendChild(employeeItem);
+            });
+            
+            // If no other employees, show message
+            if (Object.keys(leaveData).length === 1) {
+                employeeList.innerHTML = '<p style="text-align: center; color: #666; padding: 2rem;">No employees added yet. Use the form above to add employees.</p>';
+            }
+            
+            // Add search functionality
+            const searchInput = document.getElementById('employee-search');
+            searchInput.addEventListener('input', function() {
+                const searchTerm = this.value.toLowerCase();
+                const employeeItems = document.querySelectorAll('.person-item');
+                
+                employeeItems.forEach(item => {
+                    const text = item.textContent.toLowerCase();
+                    if (text.includes(searchTerm)) {
+                        item.style.display = 'flex';
+                    } else {
+                        item.style.display = 'none';
+                    }
+                });
+            });
+        }
+
+        // Update leave totals for selected employee
+        function updateLeaveTotals(employeeId) {
+            const employee = leaveData[employeeId];
+            if (!employee) return;
+            
+            // Update display
+            document.getElementById('sick-days').textContent = employee.sickLeave.toFixed(2);
+            document.getElementById('vacation-days').textContent = employee.vacationLeave.toFixed(2);
+            document.getElementById('special-days').textContent = employee.specialLeave.toFixed(2);
+            document.getElementById('wellness-days').textContent = employee.wellnessLeave.toFixed(2);
+            document.getElementById('coc-days').textContent = employee.cocLeave.toFixed(2);
+            
+            const total = employee.sickLeave + employee.vacationLeave + employee.specialLeave + 
+                         employee.wellnessLeave + employee.cocLeave;
+            document.getElementById('total-days').textContent = total.toFixed(2);
+            
+            // Load transaction records for this employee
+            loadTransactionRecords(employeeId);
+        }
+
+        // Load transaction records for an employee
+        function loadTransactionRecords(employeeId) {
+            const employee = leaveData[employeeId];
+            
+            // Load SL & VL transactions
+            loadSLVLTransactions(employee);
+            
+            // Load SP, WL & COC transactions
+            loadOtherTransactions(employee);
+        }
+
+        function loadSLVLTransactions(employee) {
+            const tbody = document.getElementById('sl-vl-transactions-body');
+            
+            // Combine credit and usage transactions for SL & VL
+            const allTransactions = [
+                ...employee.creditTransactions.filter(t => ['sick', 'vacation'].includes(t.type)),
+                ...employee.usageTransactions.filter(t => ['sick', 'vacation'].includes(t.type))
+            ].sort((a, b) => b.date - a.date);
+            
+            if (allTransactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="10" style="text-align: center; padding: 2rem; color: #666;">
+                            No SL or VL transaction records found. Add leave credits or apply for leave to see records.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let html = '';
+            let runningVlBalance = employee.vacationLeave;
+            let runningSlBalance = employee.sickLeave;
+            
+            // Process transactions in reverse chronological order to calculate running balances
+            const transactionsForBalance = [...allTransactions].reverse();
+            
+            // Reset balances and calculate from the beginning
+            let tempVlBalance = 0;
+            let tempSlBalance = 0;
+            
+            transactionsForBalance.forEach(transaction => {
+                if (transaction.type === 'vacation') {
+                    if (transaction.action === 'add') {
+                        tempVlBalance += transaction.days;
+                    } else if (transaction.action === 'subtract') {
+                        tempVlBalance -= transaction.days;
+                    }
+                    transaction.vlBalance = tempVlBalance;
+                } else if (transaction.type === 'sick') {
+                    if (transaction.action === 'add') {
+                        tempSlBalance += transaction.days;
+                    } else if (transaction.action === 'subtract') {
+                        tempSlBalance -= transaction.days;
+                    }
+                    transaction.slBalance = tempSlBalance;
+                }
+            });
+            
+            // Now display transactions in chronological order
+            allTransactions.forEach(transaction => {
+                const eventName = transaction.action === 'add' ? 'Leave Credits Added' : 'Leave Used';
+                const particulars = transaction.reason || transaction.description || 'No details provided';
+                const remarks = `${transaction.type.toUpperCase()} ${transaction.action === 'add' ? 'added' : 'used'}: ${transaction.days} days`;
+                
+                // Determine VL and SL values for this transaction
+                let vlEarned = transaction.type === 'vacation' && transaction.action === 'add' ? transaction.days : 0;
+                let vlUsed = transaction.type === 'vacation' && transaction.action === 'subtract' ? transaction.days : 0;
+                let slEarned = transaction.type === 'sick' && transaction.action === 'add' ? transaction.days : 0;
+                let slUsed = transaction.type === 'sick' && transaction.action === 'subtract' ? transaction.days : 0;
+                
+                html += `
+                    <tr>
+                        <td>${transaction.date.toLocaleDateString()}</td>
+                        <td>${eventName}</td>
+                        <td>${particulars}</td>
+                        <td class="vl-columns ${vlEarned > 0 ? 'positive' : ''}">${vlEarned > 0 ? '+' + vlEarned.toFixed(2) : ''}</td>
+                        <td class="vl-columns ${vlUsed > 0 ? 'negative' : ''}">${vlUsed > 0 ? '-' + vlUsed.toFixed(2) : ''}</td>
+                        <td class="vl-columns balance">${transaction.type === 'vacation' ? transaction.vlBalance.toFixed(2) : ''}</td>
+                        <td class="sl-columns ${slEarned > 0 ? 'positive' : ''}">${slEarned > 0 ? '+' + slEarned.toFixed(2) : ''}</td>
+                        <td class="sl-columns ${slUsed > 0 ? 'negative' : ''}">${slUsed > 0 ? '-' + slUsed.toFixed(2) : ''}</td>
+                        <td class="sl-columns balance">${transaction.type === 'sick' ? transaction.slBalance.toFixed(2) : ''}</td>
+                        <td>${remarks}</td>
+                    </tr>
+                `;
+            });
+            
+            // Add current total row at the top
+            tbody.innerHTML = `
+                <tr style="background-color: #e8f4fd; font-weight: bold;">
+                    <td colspan="3" style="text-align: right;">CURRENT BALANCE:</td>
+                    <td class="vl-columns"></td>
+                    <td class="vl-columns"></td>
+                    <td class="vl-columns balance">${employee.vacationLeave.toFixed(2)}</td>
+                    <td class="sl-columns"></td>
+                    <td class="sl-columns"></td>
+                    <td class="sl-columns balance">${employee.sickLeave.toFixed(2)}</td>
+                    <td>As of ${new Date().toLocaleDateString()}</td>
+                </tr>
+                ${html}
+            `;
+        }
+
+        function loadOtherTransactions(employee) {
+            const tbody = document.getElementById('other-transactions-body');
+            
+            // Combine credit and usage transactions for SP, WL & COC
+            const allTransactions = [
+                ...employee.creditTransactions.filter(t => ['special', 'wellness', 'coc'].includes(t.type)),
+                ...employee.usageTransactions.filter(t => ['special', 'wellness', 'coc'].includes(t.type))
+            ].sort((a, b) => b.date - a.date);
+            
+            if (allTransactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="14" style="text-align: center; padding: 2rem; color: #666;">
+                            No SP, WL or COC transaction records found. Add leave credits or apply for leave to see records.
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let html = '';
+            
+            // Process transactions in reverse chronological order to calculate running balances
+            const transactionsForBalance = [...allTransactions].reverse();
+            
+            // Reset balances and calculate from the beginning
+            let tempSpBalance = 0;
+            let tempWlBalance = 0;
+            let tempCocBalance = 0;
+            
+            transactionsForBalance.forEach(transaction => {
+                if (transaction.type === 'special') {
+                    if (transaction.action === 'add') {
+                        tempSpBalance += transaction.days;
+                    } else if (transaction.action === 'subtract') {
+                        tempSpBalance -= transaction.days;
+                    }
+                    transaction.spBalance = tempSpBalance;
+                } else if (transaction.type === 'wellness') {
+                    if (transaction.action === 'add') {
+                        tempWlBalance += transaction.days;
+                    } else if (transaction.action === 'subtract') {
+                        tempWlBalance -= transaction.days;
+                    }
+                    transaction.wlBalance = tempWlBalance;
+                } else if (transaction.type === 'coc') {
+                    if (transaction.action === 'add') {
+                        tempCocBalance += transaction.days;
+                    } else if (transaction.action === 'subtract') {
+                        tempCocBalance -= transaction.days;
+                    }
+                    transaction.cocBalance = tempCocBalance;
+                }
+            });
+            
+            // Now display transactions in chronological order
+            allTransactions.forEach(transaction => {
+                const eventName = transaction.action === 'add' ? 'Leave Credits Added' : 'Leave Used';
+                const particulars = transaction.reason || transaction.description || 'No details provided';
+                const remarks = `${transaction.type.toUpperCase()} ${transaction.action === 'add' ? 'added' : 'used'}: ${transaction.days} days`;
+                
+                // Determine values for this transaction
+                let spEarned = transaction.type === 'special' && transaction.action === 'add' ? transaction.days : 0;
+                let spUsed = transaction.type === 'special' && transaction.action === 'subtract' ? transaction.days : 0;
+                let wlEarned = transaction.type === 'wellness' && transaction.action === 'add' ? transaction.days : 0;
+                let wlUsed = transaction.type === 'wellness' && transaction.action === 'subtract' ? transaction.days : 0;
+                let cocEarned = transaction.type === 'coc' && transaction.action === 'add' ? transaction.days : 0;
+                let cocUsed = transaction.type === 'coc' && transaction.action === 'subtract' ? transaction.days : 0;
+                
+                html += `
+                    <tr>
+                        <td>${transaction.date.toLocaleDateString()}</td>
+                        <td>${eventName}</td>
+                        <td>${particulars}</td>
+                        <td class="sp-columns ${spEarned > 0 ? 'positive' : ''}">${spEarned > 0 ? '+' + spEarned.toFixed(2) : ''}</td>
+                        <td class="sp-columns ${spUsed > 0 ? 'negative' : ''}">${spUsed > 0 ? '-' + spUsed.toFixed(2) : ''}</td>
+                        <td class="sp-columns balance">${transaction.type === 'special' ? transaction.spBalance.toFixed(2) : ''}</td>
+                        <td class="wl-columns ${wlEarned > 0 ? 'positive' : ''}">${wlEarned > 0 ? '+' + wlEarned.toFixed(2) : ''}</td>
+                        <td class="wl-columns ${wlUsed > 0 ? 'negative' : ''}">${wlUsed > 0 ? '-' + wlUsed.toFixed(2) : ''}</td>
+                        <td class="wl-columns balance">${transaction.type === 'wellness' ? transaction.wlBalance.toFixed(2) : ''}</td>
+                        <td class="coc-columns ${cocEarned > 0 ? 'positive' : ''}">${cocEarned > 0 ? '+' + cocEarned.toFixed(2) : ''}</td>
+                        <td class="coc-columns ${cocUsed > 0 ? 'negative' : ''}">${cocUsed > 0 ? '-' + cocUsed.toFixed(2) : ''}</td>
+                        <td class="coc-columns balance">${transaction.type === 'coc' ? transaction.cocBalance.toFixed(2) : ''}</td>
+                        <td>${remarks}</td>
+                    </tr>
+                `;
+            });
+            
+            // Add current total row at the top
+            tbody.innerHTML = `
+                <tr style="background-color: #e8f4fd; font-weight: bold;">
+                    <td colspan="3" style="text-align: right;">CURRENT BALANCE:</td>
+                    <td class="sp-columns"></td>
+                    <td class="sp-columns"></td>
+                    <td class="sp-columns balance">${employee.specialLeave.toFixed(2)}</td>
+                    <td class="wl-columns"></td>
+                    <td class="wl-columns"></td>
+                    <td class="wl-columns balance">${employee.wellnessLeave.toFixed(2)}</td>
+                    <td class="coc-columns"></td>
+                    <td class="coc-columns"></td>
+                    <td class="coc-columns balance">${employee.cocLeave.toFixed(2)}</td>
+                    <td>As of ${new Date().toLocaleDateString()}</td>
+                </tr>
+                ${html}
+            `;
+        }
+
+        // Add leave credits
+        function addLeaveCredits() {
+            const employeeSelect = document.getElementById('credit-employee');
+            const typeSelect = document.getElementById('credit-type');
+            const daysInput = document.getElementById('credit-days');
+            const dateInput = document.getElementById('credit-date');
+            const reasonSelect = document.getElementById('credit-reason');
+            const descriptionInput = document.getElementById('credit-description');
+            
+            const employeeId = employeeSelect.value;
+            const type = typeSelect.value;
+            const days = parseFloat(daysInput.value) || 0;
+            const date = new Date(dateInput.value);
+            const reason = reasonSelect.value;
+            const description = descriptionInput.value.trim();
+            
+            // Validate
+            if (days <= 0) {
+                alert('Enter positive number of days');
+                return;
+            }
+            
+            if (!reason) {
+                alert('Please select a reason (Month & Year)');
+                return;
+            }
+            
+            const employee = leaveData[employeeId];
+            const fieldName = type === 'wellness' ? 'wellnessLeave' : type + 'Leave';
+            
+            // Add leave credits
+            employee[fieldName] += days;
+            
+            // Create transaction record
+            const transaction = {
+                date: date,
+                type: type,
+                action: 'add',
+                days: days,
+                reason: reason,
+                description: description,
+                balanceAfter: employee[fieldName]
+            };
+            
+            employee.creditTransactions.push(transaction);
+            employee.transactions.push(transaction);
+            
+            saveData();
+            updateLeaveTotals(employeeId);
+            
+            // Close modal
+            document.getElementById('add-leave-credits-modal').style.display = 'none';
+            
+            // Show success
+            const typeDisplayName = {
+                'sick': 'Sick Leave (SL)',
+                'vacation': 'Vacation Leave (VL)',
+                'special': 'Special Leave (SP)',
+                'wellness': 'Wellness Leave (WL)',
+                'coc': 'COC Leave'
+            }[type];
+            
+            alert(`Added ${days} ${typeDisplayName} days to ${employee.name}`);
+            
+            // Clear form
+            daysInput.value = type === 'coc' ? '1.0' : '1.25';
+            reasonSelect.value = '';
+            descriptionInput.value = '';
+        }
+
+        // View employee details
+        function viewEmployeeDetails(employeeId) {
+            const employee = leaveData[employeeId];
+            const modal = document.getElementById('employee-detail-modal');
+            const content = document.getElementById('employee-detail-content');
+            
+            // Generate transaction history HTML
+            const transactionsHtml = employee.transactions.length > 0 ? 
+                employee.transactions.sort((a, b) => b.date - a.date).map(transaction => `
+                    <tr>
+                        <td>${transaction.date.toLocaleDateString()}</td>
+                        <td>${transaction.type.toUpperCase()}</td>
+                        <td>${transaction.action}</td>
+                        <td>${transaction.days.toFixed(2)}</td>
+                        <td>${transaction.reason || transaction.description || 'No details'}</td>
+                        <td>${transaction.balanceAfter ? transaction.balanceAfter.toFixed(2) : ''}</td>
+                    </tr>
+                `).join('') : 
+                '<tr><td colspan="6" style="text-align: center; padding: 2rem;">No transactions recorded</td></tr>';
+            
+            // Generate applications history HTML
+            const applicationsHtml = employee.applications.length > 0 ?
+                employee.applications.sort((a, b) => b.applicationDate - a.applicationDate).map(app => `
+                    <tr>
+                        <td>${app.applicationDate.toLocaleDateString()}</td>
+                        <td>${app.leaveType.toUpperCase()}</td>
+                        <td>${app.startDate.toLocaleDateString()} to ${app.endDate.toLocaleDateString()}</td>
+                        <td>${app.days.toFixed(2)}</td>
+                        <td>${app.reason}</td>
+                        <td>${app.status}</td>
+                    </tr>
+                `).join('') :
+                '<tr><td colspan="6" style="text-align: center; padding: 2rem;">No leave applications</td></tr>';
+            
+            content.innerHTML = `
+                <div class="employee-summary" style="background: #f8fafc; padding: 1rem; border-radius: 6px; margin-bottom: 1.5rem;">
+                    <h3 style="color: #1a5fb4;">${employee.name}</h3>
+                    <p><strong>Position:</strong> ${employee.position}</p>
+                    <p><strong>Start Date:</strong> ${employee.startDate.toLocaleDateString()}</p>
+                    <p><strong>Total Service:</strong> ${calculateServiceYears(employee.startDate)} years</p>
+                </div>
+                
+                <div class="leave-balances" style="margin-bottom: 2rem;">
+                    <h3 style="color: #1a5fb4; margin-bottom: 1rem;">Current Leave Balances</h3>
+                    <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                        <div style="background: #e8f4fd; padding: 1rem; border-radius: 6px;">
+                            <strong>Sick Leave (SL):</strong> ${employee.sickLeave.toFixed(2)} days
+                        </div>
+                        <div style="background: #e8f4fd; padding: 1rem; border-radius: 6px;">
+                            <strong>Vacation Leave (VL):</strong> ${employee.vacationLeave.toFixed(2)} days
+                        </div>
+                        <div style="background: #e8f4fd; padding: 1rem; border-radius: 6px;">
+                            <strong>Special Leave (SP):</strong> ${employee.specialLeave.toFixed(2)} days
+                        </div>
+                        <div style="background: #e8f4fd; padding: 1rem; border-radius: 6px;">
+                            <strong>Wellness Leave (WL):</strong> ${employee.wellnessLeave.toFixed(2)} days
+                        </div>
+                        <div style="background: #e8f4fd; padding: 1rem; border-radius: 6px;">
+                            <strong>COC Leave:</strong> ${employee.cocLeave.toFixed(2)} days
+                        </div>
+                        <div style="background: #1a5fb4; color: white; padding: 1rem; border-radius: 6px;">
+                            <strong>Total Available:</strong> ${(employee.sickLeave + employee.vacationLeave + employee.specialLeave + employee.wellnessLeave + employee.cocLeave).toFixed(2)} days
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="tabs" style="margin-bottom: 1rem;">
+                    <button class="tab active" onclick="switchDetailTab('transactions')">All Transactions</button>
+                    <button class="tab" onclick="switchDetailTab('applications')">Leave Applications</button>
+                </div>
+                
+                <div id="transactions-tab" class="tab-content active" style="max-height: 400px; overflow-y: auto;">
+                    <h4>All Transaction History</h4>
+                    <button class="btn btn-small btn-info" onclick="exportEmployeeTransactions('${employeeId}')" style="margin-bottom: 1rem;">
+                        <i class="fas fa-download"></i> Download All Transactions
+                    </button>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" style="min-width: 800px;">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Action</th>
+                                    <th>Days</th>
+                                    <th>Reason/Description</th>
+                                    <th>Balance After</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${transactionsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                
+                <div id="applications-tab" class="tab-content" style="max-height: 400px; overflow-y: auto; display: none;">
+                    <h4>Leave Applications</h4>
+                    <div style="overflow-x: auto;">
+                        <table class="data-table" style="min-width: 800px;">
+                            <thead>
+                                <tr>
+                                    <th>Date Applied</th>
+                                    <th>Leave Type</th>
+                                    <th>Period</th>
+                                    <th>Days</th>
+                                    <th>Reason</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${applicationsHtml}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            `;
+            
+            modal.style.display = 'block';
+        }
+
+        function switchDetailTab(tabName) {
+            // Hide all tabs
+            document.getElementById('transactions-tab').style.display = 'none';
+            document.getElementById('applications-tab').style.display = 'none';
+            
+            // Remove active class from all tabs
+            document.querySelectorAll('#employee-detail-modal .tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Show selected tab
+            document.getElementById(`${tabName}-tab`).style.display = 'block';
+            
+            // Add active class to clicked tab
+            event.target.classList.add('active');
+        }
+
+        // Calculate service years
+        function calculateServiceYears(startDate) {
+            const now = new Date();
+            const diff = now - startDate;
+            const years = diff / (1000 * 60 * 60 * 24 * 365.25);
+            return years.toFixed(1);
+        }
+
+        // Select an employee
+        function selectEmployee(employeeId) {
+            document.getElementById('employee-select').value = employeeId;
+            document.getElementById('application-employee').value = employeeId;
+            document.getElementById('report-employee').value = employeeId;
+            document.getElementById('credit-employee').value = employeeId;
+            updateLeaveTotals(employeeId);
+        }
+
+        // Edit employee
+        function editEmployee(employeeId) {
+            const employee = leaveData[employeeId];
+            
+            // Split name into components
+            const nameParts = employee.name.split(',');
+            const lastName = nameParts[0] || '';
+            const firstNameParts = nameParts[1] ? nameParts[1].trim().split(' ') : [];
+            const firstName = firstNameParts[0] || '';
+            const middleName = firstNameParts.slice(1).join(' ') || employee.middleName || '';
+            
+            // Fill form with current values
+            document.getElementById('last-name').value = lastName;
+            document.getElementById('first-name').value = firstName;
+            document.getElementById('middle-name').value = middleName;
+            updateFullNamePreview();
+            
+            document.getElementById('person-position').value = employee.position;
+            document.getElementById('person-start-date').valueAsDate = new Date(employee.startDate);
+            document.getElementById('initial-sl').value = employee.sickLeave;
+            document.getElementById('initial-vl').value = employee.vacationLeave;
+            document.getElementById('initial-sp').value = employee.specialLeave;
+            document.getElementById('initial-wl').value = employee.wellnessLeave;
+            document.getElementById('initial-coc').value = employee.cocLeave;
+            
+            // Change button text
+            const btn = document.getElementById('add-person-btn');
+            btn.innerHTML = '<i class="fas fa-save"></i> Update Employee';
+            btn.dataset.editing = employeeId;
+            
+            // Scroll to form
+            document.getElementById('last-name').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Add/Update employee
+        function addEmployee() {
+            const lastName = document.getElementById('last-name').value.trim();
+            const firstName = document.getElementById('first-name').value.trim();
+            const middleName = document.getElementById('middle-name').value.trim();
+            const position = document.getElementById('person-position').value.trim();
+            const startDateInput = document.getElementById('person-start-date');
+            const slInput = document.getElementById('initial-sl');
+            const vlInput = document.getElementById('initial-vl');
+            const spInput = document.getElementById('initial-sp');
+            const wlInput = document.getElementById('initial-wl');
+            const cocInput = document.getElementById('initial-coc');
+            
+            const startDate = new Date(startDateInput.value);
+            const sl = parseFloat(slInput.value) || 0;
+            const vl = parseFloat(vlInput.value) || 0;
+            const sp = parseFloat(spInput.value) || 3;
+            const wl = parseFloat(wlInput.value) || 5;
+            const coc = parseFloat(cocInput.value) || 0;
+            
+            // Validate inputs
+            if (!lastName || !firstName || !position || !startDateInput.value) {
+                alert('Please fill in all required fields (marked with *)');
+                return;
+            }
+            
+            // Construct full name
+            let fullName = `${lastName}, ${firstName}`;
+            if (middleName) {
+                fullName += ` ${middleName}`;
+            }
+            
+            const btn = document.getElementById('add-person-btn');
+            const editingId = btn.dataset.editing;
+            
+            let employeeId;
+            let isNew = false;
+            
+            if (editingId) {
+                // Update existing employee
+                employeeId = editingId;
+                leaveData[employeeId].name = fullName;
+                leaveData[employeeId].firstName = firstName;
+                leaveData[employeeId].lastName = lastName;
+                leaveData[employeeId].middleName = middleName;
+                leaveData[employeeId].position = position;
+                leaveData[employeeId].startDate = startDate;
+                leaveData[employeeId].sickLeave = sl;
+                leaveData[employeeId].vacationLeave = vl;
+                leaveData[employeeId].specialLeave = sp;
+                leaveData[employeeId].wellnessLeave = wl;
+                leaveData[employeeId].cocLeave = coc;
+                
+                // Reset editing state
+                delete btn.dataset.editing;
+                btn.innerHTML = '<i class="fas fa-user-plus"></i> Add Employee with Initial Balances';
+            } else {
+                // Create new employee
+                employeeId = 'emp_' + Date.now();
+                isNew = true;
+                
+                leaveData[employeeId] = {
+                    name: fullName,
+                    firstName: firstName,
+                    lastName: lastName,
+                    middleName: middleName,
+                    position: position,
+                    startDate: startDate,
+                    sickLeave: sl,
+                    vacationLeave: vl,
+                    specialLeave: sp,
+                    wellnessLeave: wl,
+                    cocLeave: coc,
+                    transactions: [],
+                    applications: [],
+                    creditTransactions: [],
+                    usageTransactions: []
+                };
+            }
+            
+            saveData();
+            loadEmployees();
+            
+            // Clear form if new employee
+            if (!editingId) {
+                document.getElementById('last-name').value = '';
+                document.getElementById('first-name').value = '';
+                document.getElementById('middle-name').value = '';
+                document.getElementById('person-position').value = '';
+                startDateInput.valueAsDate = new Date();
+                slInput.value = 0;
+                vlInput.value = 0;
+                spInput.value = 3;
+                wlInput.value = 5;
+                cocInput.value = 0;
+                updateFullNamePreview();
+            }
+            
+            // Show success message
+            const successAlert = document.getElementById('employee-success');
+            successAlert.style.display = 'block';
+            successAlert.innerHTML = `<i class="fas fa-check-circle"></i> Employee ${isNew ? 'added' : 'updated'} successfully!`;
+            setTimeout(() => {
+                successAlert.style.display = 'none';
+            }, 3000);
+            
+            // Select the new/updated employee
+            selectEmployee(employeeId);
+        }
+
+        // Remove employee
+        function removeEmployee(employeeId) {
+            if (employeeId === 'self') {
+                alert('Cannot remove yourself');
+                return;
+            }
+            
+            if (confirm(`Remove ${leaveData[employeeId].name}?`)) {
+                delete leaveData[employeeId];
+                saveData();
+                loadEmployees();
+                
+                // If removed employee was selected, switch to self
+                if (document.getElementById('employee-select').value === employeeId) {
+                    selectEmployee('self');
+                }
+            }
+        }
+
+        // Submit leave application
+        function submitLeaveApplication() {
+            const employeeSelect = document.getElementById('application-employee');
+            const typeSelect = document.getElementById('application-type');
+            const startInput = document.getElementById('leave-start');
+            const endInput = document.getElementById('leave-end');
+            const daysInput = document.getElementById('leave-days');
+            const reasonInput = document.getElementById('leave-reason');
+            
+            const employeeId = employeeSelect.value;
+            const type = typeSelect.value;
+            const startDate = new Date(startInput.value);
+            const endDate = new Date(endInput.value);
+            const days = parseFloat(daysInput.value) || 0;
+            const reason = reasonInput.value.trim();
+            
+            // Validate
+            if (!startInput.value || !endInput.value) {
+                alert('Select dates');
+                return;
+            }
+            
+            if (startDate > endDate) {
+                alert('End date must be after start date');
+                return;
+            }
+            
+            if (days <= 0) {
+                alert('Enter positive number of days');
+                return;
+            }
+            
+            if (!reason) {
+                alert('Enter reason');
+                return;
+            }
+            
+            const employee = leaveData[employeeId];
+            const fieldName = type === 'wellness' ? 'wellnessLeave' : type + 'Leave';
+            
+            // Check balance
+            if (employee[fieldName] < days) {
+                alert(`Insufficient balance. Available: ${employee[fieldName].toFixed(2)} days`);
+                return;
+            }
+            
+            // Deduct leave
+            employee[fieldName] -= days;
+            
+            // Add application
+            employee.applications.push({
+                applicationDate: new Date(),
+                leaveType: type,
+                startDate: startDate,
+                endDate: endDate,
+                days: days,
+                reason: reason,
+                status: 'approved'
+            });
+            
+            // Create usage transaction
+            const usageTransaction = {
+                date: new Date(),
+                type: type,
+                action: 'subtract',
+                days: days,
+                reason: `Leave application: ${reason}`,
+                description: `Leave taken from ${startDate.toLocaleDateString()} to ${endDate.toLocaleDateString()}`,
+                balanceAfter: employee[fieldName]
+            };
+            
+            employee.usageTransactions.push(usageTransaction);
+            employee.transactions.push(usageTransaction);
+            
+            saveData();
+            updateLeaveTotals(employeeId);
+            refreshCalendar();
+            
+            // Show success
+            const successAlert = document.getElementById('application-success');
+            successAlert.style.display = 'block';
+            setTimeout(() => {
+                successAlert.style.display = 'none';
+            }, 3000);
+            
+            // Clear form
+            reasonInput.value = '';
+            daysInput.value = '1';
+        }
+
+        // Initialize calendar
+        function initializeCalendar() {
+            const calendarEl = document.getElementById('leave-calendar');
+            window.calendar = new FullCalendar.Calendar(calendarEl, {
+                initialView: 'dayGridMonth',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'dayGridMonth,timeGridWeek,timeGridDay'
+                },
+                events: getCalendarEvents(),
+                eventClick: function(info) {
+                    const employee = info.event.extendedProps.employee;
+                    const type = info.event.extendedProps.type;
+                    const reason = info.event.extendedProps.reason;
+                    alert(`Leave Details:\n\nEmployee: ${employee}\nLeave Type: ${type.toUpperCase()}\nReason: ${reason}\nPeriod: ${info.event.startStr} to ${info.event.endStr}`);
+                },
+                eventDisplay: 'block',
+                eventTimeFormat: { hour: '2-digit', minute: '2-digit', hour12: true },
+                displayEventTime: false,
+                eventColor: '#1a5fb4',
+                eventTextColor: 'white',
+                height: '700px',
+                contentHeight: '650px',
+                aspectRatio: 1.5
+            });
+            window.calendar.render();
+        }
+
+        // Refresh calendar events
+        function refreshCalendar() {
+            if (window.calendar) {
+                window.calendar.removeAllEvents();
+                window.calendar.addEventSource(getCalendarEvents());
+                window.calendar.refetchEvents();
+            }
+        }
+
+        // Get calendar events from all employees
+        function getCalendarEvents() {
+            const events = [];
+            const colors = {
+                'sick': '#3498db',
+                'vacation': '#2ecc71',
+                'special': '#9b59b6',
+                'wellness': '#e74c3c',
+                'coc': '#e67e22'
+            };
+            
+            for (const employeeId in leaveData) {
+                const employee = leaveData[employeeId];
+                const shortName = employee.firstName || employee.name.split(',')[1]?.trim() || employee.name;
+                
+                // Add leave applications as events
+                employee.applications.forEach(app => {
+                    const eventTitle = `${shortName}: ${app.leaveType.toUpperCase()} (${app.days} day${app.days > 1 ? 's' : ''})`;
+                    
+                    events.push({
+                        title: eventTitle,
+                        start: app.startDate,
+                        end: new Date(app.endDate.getTime() + 86400000), // Add one day
+                        backgroundColor: colors[app.leaveType] || '#1a5fb4',
+                        borderColor: colors[app.leaveType] || '#1a5fb4',
+                        textColor: 'white',
+                        extendedProps: {
+                            employee: employee.name,
+                            type: app.leaveType,
+                            reason: app.reason,
+                            days: app.days
+                        }
+                    });
+                });
+            }
+            
+            return events;
+        }
+
+        // ====================================
+        // EXPORT FUNCTIONS
+        // ====================================
+
+        // Export Word Document
+        function exportWordDocument() {
+            const employeeSelect = document.getElementById('report-employee');
+            const reportType = document.getElementById('report-type').value;
+            const startDate = document.getElementById('report-start-date').value;
+            const endDate = document.getElementById('report-end-date').value;
+            const employeeId = employeeSelect.value;
+            const employee = leaveData[employeeId];
+            const now = new Date();
+            
+            // Create Word document content
+            let wordContent = `
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Leave Credits Report - ${employee.name}</title>
+                    <meta charset="UTF-8">
+                    <style>
+                        @page {
+                            size: A4;
+                            margin: 2.5cm 2cm 2cm 2cm;
+                        }
+                        body {
+                            font-family: 'Arial', sans-serif;
+                            line-height: 1.5;
+                            margin: 0;
+                            padding: 0;
+                        }
+                        .header {
+                            text-align: center;
+                            border-bottom: 2px solid #1a5fb4;
+                            padding-bottom: 15px;
+                            margin-bottom: 25px;
+                        }
+                        .rep-ph {
+                            font-size: 11pt;
+                            margin-bottom: 3px;
+                        }
+                        .school-name {
+                            font-size: 14pt;
+                            font-weight: bold;
+                            color: #1a5fb4;
+                            margin: 10px 0;
+                        }
+                        .address {
+                            font-size: 10pt;
+                            margin-bottom: 10px;
+                        }
+                        .report-title {
+                            font-size: 16pt;
+                            font-weight: bold;
+                            margin: 30px 0;
+                            text-align: center;
+                            text-decoration: underline;
+                        }
+                        .certificate-title {
+                            font-size: 14pt;
+                            font-weight: bold;
+                            text-align: center;
+                            margin: 30px 0;
+                        }
+                        .employee-info {
+                            margin: 25px 0;
+                            padding: 20px;
+                            border: 1px solid #ddd;
+                            background: #f9f9f9;
+                        }
+                        .info-row {
+                            display: flex;
+                            margin-bottom: 8px;
+                        }
+                        .info-label {
+                            width: 150px;
+                            font-weight: bold;
+                        }
+                        .leave-table {
+                            width: 100%;
+                            border-collapse: collapse;
+                            margin: 25px 0;
+                        }
+                        .leave-table th {
+                            background-color: #1a5fb4;
+                            color: white;
+                            padding: 10px;
+                            text-align: left;
+                            border: 1px solid #ddd;
+                        }
+                        .leave-table td {
+                            padding: 10px;
+                            border: 1px solid #ddd;
+                        }
+                        .leave-table tr:nth-child(even) {
+                            background-color: #f8f9fa;
+                        }
+                        .total-row {
+                            font-weight: bold;
+                            background-color: #e8f4fd !important;
+                        }
+                        .signature-section {
+                            margin-top: 50px;
+                        }
+                        .signature-box {
+                            display: inline-block;
+                            width: 300px;
+                            margin-top: 40px;
+                        }
+                        .signature-line {
+                            border-top: 1px solid #000;
+                            width: 100%;
+                            margin: 60px 0 5px;
+                        }
+                        .signature-name {
+                            text-align: center;
+                            font-weight: bold;
+                        }
+                        .signature-title {
+                            text-align: center;
+                            font-size: 10pt;
+                        }
+                        .timestamp {
+                            font-size: 9pt;
+                            color: #666;
+                            text-align: right;
+                            margin-top: 30px;
+                            border-top: 1px solid #ddd;
+                            padding-top: 10px;
+                        }
+                        .watermark {
+                            position: fixed;
+                            bottom: 0;
+                            right: 0;
+                            opacity: 0.1;
+                            font-size: 72pt;
+                            color: #1a5fb4;
+                            transform: rotate(-45deg);
+                            z-index: -1;
+                        }
+                        .page-break {
+                            page-break-before: always;
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="watermark">JOSE TUASON JR. MNHS</div>
+                    
+                    <div class="header">
+                        <div class="rep-ph">Republic of the Philippines</div>
+                        <div class="rep-ph">Department of Education</div>
+                        <div class="rep-ph">Region XI</div>
+                        <div class="school-name">JOSE TUASON JR. MEMORIAL NATIONAL HIGH SCHOOL</div>
+                        <div class="address">Urdaneta St., Madaum, Tagum City</div>
+                    </div>
+                    
+                    <div class="certificate-title">LEAVE CREDITS REPORT</div>
+                    
+                    <div class="employee-info">
+                        <div class="info-row">
+                            <div class="info-label">Employee Name:</div>
+                            <div>${employee.name}</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Position:</div>
+                            <div>${employee.position}</div>
+                        </div>
+                        <div class="info-row">
+                            <div class="info-label">Date of Report:</div>
+                            <div>${now.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
+                        </div>
+                        ${startDate && endDate ? `
+                        <div class="info-row">
+                            <div class="info-label">Report Period:</div>
+                            <div>${new Date(startDate).toLocaleDateString()} to ${new Date(endDate).toLocaleDateString()}</div>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    <table class="leave-table">
+                        <thead>
+                            <tr>
+                                <th>Leave Type</th>
+                                <th>Available Leaves (Days)</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Sick Leave (SL)</td>
+                                <td>${employee.sickLeave.toFixed(2)}</td>
+                                <td>${employee.sickLeave.toFixed(2)}</td>
+                            </tr>
+                            <tr>
+                                <td>Vacation Leave (VL)</td>
+                                <td>${employee.vacationLeave.toFixed(2)}</td>
+                                <td>${employee.vacationLeave.toFixed(2)}</td>
+                            </tr>
+                            <tr>
+                                <td>Special Leave (SP)</td>
+                                <td>${employee.specialLeave.toFixed(2)}</td>
+                                <td>${employee.specialLeave.toFixed(2)}</td>
+                            </tr>
+                            <tr>
+                                <td>Wellness Leave (WL)</td>
+                                <td>${employee.wellnessLeave.toFixed(2)}</td>
+                                <td>${employee.wellnessLeave.toFixed(2)}</td>
+                            </tr>
+                            <tr>
+                                <td>COC Leave</td>
+                                <td>${employee.cocLeave.toFixed(2)}</td>
+                                <td>${employee.cocLeave.toFixed(2)}</td>
+                            </tr>
+                            <tr class="total-row">
+                                <td><strong>TOTAL</strong></td>
+                                <td colspan="2"><strong>${(employee.sickLeave + employee.vacationLeave + employee.specialLeave + employee.wellnessLeave + employee.cocLeave).toFixed(2)} days</strong></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="signature-section">
+                        <div class="signature-box">
+                            <div class="signature-line"></div>
+                            <div class="signature-name">_________________________</div>
+                            <div class="signature-title">HR Designate</div>
+                        </div>
+                        
+                        <div class="signature-box" style="float: right;">
+                            <div class="signature-line"></div>
+                            <div class="signature-name">HERDIN GRAY I. CUTAB, PhD</div>
+                            <div class="signature-title">Assistant School Principal II</div>
+                        </div>
+                    </div>
+                    
+                    <div class="timestamp">
+                        Generated: ${now.toLocaleString()} | Document ID: LCR-${now.getFullYear()}${(now.getMonth()+1).toString().padStart(2,'0')}${now.getDate().toString().padStart(2,'0')}-${Math.random().toString(36).substr(2, 6).toUpperCase()}
+                    </div>
+                </body>
+                </html>
+            `;
+            
+            // Create and open in new window for printing/saving
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(wordContent);
+            printWindow.document.close();
+            
+            // Wait for content to load then show print dialog
+            printWindow.onload = function() {
+                printWindow.focus();
+                printWindow.print();
+            };
+        }
+
+        // Export PDF
+        function exportPDF() {
+            exportWordDocument();
+        }
+
+        // Export employee transaction history
+        function exportEmployeeTransactions(employeeId) {
+            const employee = leaveData[employeeId];
+            const now = new Date();
+            
+            let csvContent = "JOSE TUASON JR. MEMORIAL NATIONAL HIGH SCHOOL\n";
+            csvContent += "Transaction History Report\n\n";
+            csvContent += `Employee: ${employee.name}\n`;
+            csvContent += `Position: ${employee.position}\n`;
+            csvContent += `Report Date: ${now.toLocaleDateString()}\n\n`;
+            csvContent += "Date,Leave Type,Action,Days,Reason,Description,Balance After\n";
+            
+            employee.transactions.sort((a, b) => b.date - a.date).forEach(transaction => {
+                csvContent += `${transaction.date.toLocaleDateString()},${transaction.type.toUpperCase()},${transaction.action},${transaction.days.toFixed(2)},"${transaction.reason || ''}","${transaction.description || ''}",${transaction.balanceAfter ? transaction.balanceAfter.toFixed(2) : ''}\n`;
+            });
+            
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `Transaction_History_${employee.name.replace(/\s+/g, '_')}_${now.toISOString().slice(0,10)}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Export transaction history
+        function exportTransactionHistory() {
+            exportEmployeeTransactions(document.getElementById('employee-select').value);
+        }
+
+        // Export all data backup
+        function exportAllData() {
+            const exportData = {
+                leaveData: leaveData,
+                exportDate: new Date().toISOString(),
+                school: "Jose Tuason Jr. Memorial National High School",
+                systemVersion: "4.0"
+            };
+            
+            const dataStr = JSON.stringify(exportData, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `leave_system_backup_${new Date().toISOString().slice(0,10)}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Import data
+        function importData() {
+            const fileInput = document.getElementById('import-file');
+            const file = fileInput.files[0];
+            
+            if (!file) {
+                alert('Please select a file to import');
+                return;
+            }
+            
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const importedData = JSON.parse(e.target.result);
+                    
+                    if (confirm('Importing data will replace current employees. Continue?')) {
+                        // Merge data
+                        for (const key in importedData.leaveData) {
+                            leaveData[key] = importedData.leaveData[key];
+                        }
+                        
+                        // Convert date strings
+                        for (const key in leaveData) {
+                            leaveData[key].startDate = new Date(leaveData[key].startDate);
+                            leaveData[key].transactions = leaveData[key].transactions.map(t => ({
+                                ...t,
+                                date: new Date(t.date)
+                            }));
+                            leaveData[key].applications = leaveData[key].applications.map(a => ({
+                                ...a,
+                                startDate: new Date(a.startDate),
+                                endDate: new Date(a.endDate),
+                                applicationDate: new Date(a.applicationDate)
+                            }));
+                            leaveData[key].creditTransactions = leaveData[key].creditTransactions.map(ct => ({
+                                ...ct,
+                                date: new Date(ct.date)
+                            }));
+                            leaveData[key].usageTransactions = leaveData[key].usageTransactions.map(ut => ({
+                                ...ut,
+                                date: new Date(ut.date)
+                            }));
+                        }
+                        
+                        saveData();
+                        loadEmployees();
+                        refreshCalendar();
+                        updateLeaveTotals('self');
+                        alert('Data imported successfully!');
+                    }
+                } catch (error) {
+                    alert('Error importing data. Please check file format.');
+                    console.error(error);
+                }
+            };
+            
+            reader.readAsText(file);
+        }
+
+        // Reset all data
+        function resetAllData() {
+            if (confirm('Reset all data to defaults? This cannot be undone.')) {
+                leaveData = {
+                    'self': {
+                        name: 'Dela Cruz, Juan Santos',
+                        firstName: 'Juan',
+                        lastName: 'Dela Cruz',
+                        middleName: 'Santos',
+                        position: 'Administrator',
+                        startDate: new Date(),
+                        sickLeave: 15.25,
+                        vacationLeave: 12.75,
+                        specialLeave: 3.00,
+                        wellnessLeave: 5.00,
+                        cocLeave: 5.50,
+                        transactions: [],
+                        applications: [],
+                        creditTransactions: [],
+                        usageTransactions: []
+                    }
+                };
+                
+                saveData();
+                loadEmployees();
+                refreshCalendar();
+                updateLeaveTotals('self');
+                alert('Data reset to defaults');
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Update full name preview when name fields change
+            document.getElementById('last-name').addEventListener('input', updateFullNamePreview);
+            document.getElementById('first-name').addEventListener('input', updateFullNamePreview);
+            document.getElementById('middle-name').addEventListener('input', updateFullNamePreview);
+            
+            // Add employee button
+            document.getElementById('add-person-btn').addEventListener('click', addEmployee);
+            
+            // Add leave credits button
+            document.getElementById('add-leave-credits-btn').addEventListener('click', function() {
+                document.getElementById('add-leave-credits-modal').style.display = 'block';
+            });
+            
+            // Save leave credits button
+            document.getElementById('save-credit-btn').addEventListener('click', addLeaveCredits);
+            
+            // Submit application button
+            document.getElementById('submit-application-btn').addEventListener('click', submitLeaveApplication);
+            
+            // Import button
+            document.getElementById('import-btn').addEventListener('click', importData);
+            
+            // Employee select change
+            document.getElementById('employee-select').addEventListener('change', function() {
+                updateLeaveTotals(this.value);
+            });
+            
+            // Tab switching for main tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const tabId = this.getAttribute('data-tab');
+                    
+                    // Check if it's a transaction tab or main tab
+                    if (tabId.includes('transactions')) {
+                        // Transaction tabs
+                        document.querySelectorAll('.transaction-tabs .tab').forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        document.querySelectorAll('.transaction-tabs .tab-content').forEach(content => {
+                            content.classList.remove('active');
+                        });
+                        document.getElementById(tabId).classList.add('active');
+                    } else {
+                        // Main tabs
+                        document.querySelectorAll('.card .tabs .tab').forEach(t => t.classList.remove('active'));
+                        this.classList.add('active');
+                        document.querySelectorAll('.card .tab-content').forEach(content => {
+                            content.classList.remove('active');
+                        });
+                        document.getElementById(tabId).classList.add('active');
+                        
+                        // Refresh calendar when switching to calendar tab
+                        if (tabId === 'calendar-view') {
+                            setTimeout(refreshCalendar, 100);
+                        }
+                    }
+                });
+            });
+            
+            // Reset button
+            document.getElementById('reset-all-btn').addEventListener('click', resetAllData);
+            
+            // Modal close buttons
+            document.querySelectorAll('.close').forEach(closeBtn => {
+                closeBtn.addEventListener('click', function() {
+                    this.closest('.modal').style.display = 'none';
+                });
+            });
+            
+            // Close modal when clicking outside
+            window.addEventListener('click', function(event) {
+                if (event.target.classList.contains('modal')) {
+                    event.target.style.display = 'none';
+                }
+            });
+            
+            // Auto-save
+            window.addEventListener('beforeunload', saveData);
+            
+            // Set default days based on leave type
+            document.getElementById('credit-type').addEventListener('change', function() {
+                const type = this.value;
+                const daysInput = document.getElementById('credit-days');
+                
+                if (type === 'coc') {
+                    daysInput.value = '1.0';
+                } else if (type === 'special' || type === 'wellness') {
+                    daysInput.value = type === 'special' ? '3.0' : '5.0';
+                } else {
+                    daysInput.value = '1.25';
+                }
+                
+                // Set default reason based on type
+                const reasonSelect = document.getElementById('credit-reason');
+                const now = new Date();
+                const currentMonth = now.toLocaleDateString('en-US', { month: 'long' });
+                
+                if (type === 'special' || type === 'wellness') {
+                    reasonSelect.value = 'Yearly Grant';
+                } else if (type === 'coc') {
+                    reasonSelect.value = 'COC Earned';
+                } else {
+                    reasonSelect.value = currentMonth;
+                }
+            });
+        }
+    </script>
+</body>
+</html>
